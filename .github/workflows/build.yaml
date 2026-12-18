@@ -13,3 +13,7 @@ jobs:
       - uses: jdx/mise-action@v5
       - name: Build
         run: mise exec -- just build
+      - name: Push
+        env:
+          GH_TOKEN: ${{secrets.GITHUB_TOKEN}}
+        run: mise exec -- just push
