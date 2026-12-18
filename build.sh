@@ -29,6 +29,9 @@ dnf -y copr enable duxlabs/dms
 dnf -y install dms dux-greeter
 dnf -y copr disable duxlabs/dms
 
+sed -i 's/command = ".*"/command = "\/usr\/bin\/dms-greeter --command sway"/' /etc/greetd/config.toml
+sed -i 's/user = ".*"/user = "greeter"/' /etc/greetd/config.toml
+
 dnf -y install \
     sway \
     swaybg \
