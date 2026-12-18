@@ -53,6 +53,16 @@ d /var/lib/greetd/.config/systemd/user 0755 greetd greetd
 L /var/lib/greetd/.config/systemd/user/xdg-desktop-portal.service - - - - /dev/null
 EOF
 
+# Fedora 45 runs kmscon on the virtual consoles and kmscon holds the GPU.
+# Make greetd take over tty1 from kmscon instead of fighting over it for the GPU.
+mkdir -p /usr/lib/systemd/system/greetd.service.d
+cat > /usr/lib/systemd/system/greetd.service.d/10-kmscon.conf <<'EOF'
+[Unit]
+Conflicts=kmsconvt@tty1.service
+After=kmsconvt@tty1.service
+EOF
+systemctl enable greetd.service
+
 # cleanup
 dnf clean all
 rm -rf /run/dnf /run/selinux-policy /var/lib/dnf/repos
