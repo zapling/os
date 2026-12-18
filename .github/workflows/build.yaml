@@ -13,6 +13,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
+      - uses: ublue-os/remove-unwanted-software@v9
       - uses: actions/checkout@v4
       - uses: jdx/mise-action@v5
       - name: Build
