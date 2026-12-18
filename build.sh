@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+
+set -eouex pipefail
+
+FEDORA_VERSION="$(rpm -E %fedora)"
+
+# enable copr usage
+dnf -y install dnf5-plugins
+
+# non-free codecs etc
+dnf -y install \
+    "https://mirrors.rpmfusion.org/free/fedora/rpmfusion-free-release-${FEDORA_VERSION}.noarch.rpm" \
+    "https://mirrors.rpmfusion.org/nonfree/fedora/rpmfusion-nonfree-release-${FEDORA_VERSION}.noarch.rpm"
+
+dnf -y swap ffmpeg-free ffmpeg --allowerasing
+
+dnf -y swap mesa-va-drivers mesa-va-drivers-freeworld --allowerasing
+dnf -y install mesa-vdpau-drivers-freeworld || true
+
+dnf -y install \
+    gstreamer1-plugins-bad-freeworld \
+    gstreamer1-plugins-ugly \
+    gstreamer1-plugin-libav \
+    intel-media-driver \
+    pipewire-codec-aptx
+
+# system
+dnf -y copr enable duxlabs/dms
+dnf -y install dms dux-greeter
+dnf -y copr disable duxlabs/dms
+
+dnf -y install \
+    sway \
+    swaybg \
+    kanshi \
+    i3blocks \
+    alacritty \
+    thunar \
+    network-manager-applet \
+    pipewire pipewire-pulse pipewire-jack-audio-connection-kit pavucontrol \
+    wl-clipboard \
+    zsh \
+    docker docker-buildkit \
+    distrobox \
+    firefox
+
+authselect disable-feature with-fingerprint
+
+cat > /usr/lib/tmpfiles.d/greetd-config.conf <<'EOF'
+d /var/lib/greetd/.config 0755 greetd greetd - -
+d /var/lib/greetd/.config/systemd 0755 greetd greetd - -
+d /var/lib/greetd/.config/systemd/user 0755 greetd greetd
+L /var/lib/greetd/.config/systemd/user/xdg-desktop-portal.service - - - - /dev/null
+EOF
+
+# cleanup
+dnf clean all
+rm -rf /run/dnf /run/selinux-policy /var/lib/dnf/repos

@@ -1,6 +1,8 @@
 FROM scratch AS ctx
 
-FROM ghcr.io/ublue-os/base-main:45
+COPY build.sh /
+
+FROM quay.io/fedora/fedora-sway-atomic:45
 
 RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
     --mount=type=cache,dst=/var/cache \

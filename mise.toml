@@ -3,3 +3,4 @@ lockfile = true
 
 [tools]
 "just" = "latest"
+"cosign" = "latest"
