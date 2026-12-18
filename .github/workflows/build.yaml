@@ -3,6 +3,10 @@ on:
   push:
     branches:
       - main
+    paths:
+      - Containerfile
+      - Justfile
+      - build_files/build.sh
   workflow_dispatch:
 
 permissions:
