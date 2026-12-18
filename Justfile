@@ -4,7 +4,7 @@ timestamp := `date +%Y%m%d`
 build: os-container
 
 os-container:
-    podman build -t {{image}}:latest -f Containerfile .
+    podman build -t {{image}}:latest -t {{image}}:{{timestamp}} -f Containerfile .
 
 push: push-os
 
