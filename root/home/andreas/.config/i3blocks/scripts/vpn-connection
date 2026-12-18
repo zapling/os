@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+
+ON_COLOR="${ON_COLOR:-#A3BE8C}"
+OFF_COLOR="${OFF_COLOR:-#BF616A}"
+
+vpns=""
+while IFS=: read -r type name; do
+    case "$type" in
+        vpn|wireguard) vpns+="${vpns:+, }${name//\\:/:}" ;;
+    esac
+done < <(nmcli -t -f TYPE,NAME connection show --active)
+
+if [[ -n "$vpns" ]]; then
+    echo " ${vpns}"
+    echo ""
+    echo "${ON_COLOR}"
+else
+    echo ""
+fi

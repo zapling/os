@@ -1,0 +1,7 @@
+# alias l="ls -la"
+# alias ".."="cd .."
+
+export ZSH=$HOME/.oh-my-zsh
+ZSH_THEME="sunaku-zapling"
+source $ZSH/oh-my-zsh.sh
+plugins=(git)
