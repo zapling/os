@@ -6,7 +6,7 @@ on:
     paths:
       - Containerfile
       - Justfile
-      - build_files/build.sh
+      - build.sh
   workflow_dispatch:
 
 permissions:
