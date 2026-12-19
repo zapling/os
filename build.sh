@@ -47,7 +47,50 @@ dnf -y install \
     distrobox \
     firefox
 
+dnf -y remove \
+    foot
+
 authselect disable-feature with-fingerprint
+
+mkdir -p /usr/share/flatpak/remotes.d
+curl -fsSL -o /usr/share/flatpak/remotes.d/flathub.flatpakrepo \
+    https://dl.flathub.org/repo/flathub.flatpakrepo
+
+# Flatpaks that should always be installed. `flatpak preinstall` installs
+# anything listed here that's missing, and removes apps it installed earlier
+# if you later delete them from this list.
+mkdir -p /usr/share/flatpak/preinstall.d
+cat > /usr/share/flatpak/preinstall.d/my-apps.preinstall <<'EOF'
+[Flatpak Preinstall io.github.kolunmi.Bazaar]
+Branch=stable
+
+[Flatpak Preinstall com.github.tchx84.Flatseal]
+Branch=stable
+
+[Flatpak Preinstall com.slack.Slack]
+Branch=stable
+
+[Flatpak Preinstall com.spotify.Client]
+Branch=stable
+EOF
+
+# Sync that list on every boot, once the network is up
+cat > /usr/lib/systemd/system/flatpak-preinstall.service <<'EOF'
+[Unit]
+Description=Install Flatpaks listed in preinstall.d
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/flatpak preinstall -y --noninteractive
+Restart=on-failure
+RestartSec=60
+
+[Install]
+WantedBy=multi-user.target
+EOF
+systemctl enable flatpak-preinstall.service
 
 cat > /usr/lib/tmpfiles.d/greetd-config.conf <<'EOF'
 d /var/lib/greetd/.config 0755 greetd greetd - -
