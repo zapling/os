@@ -1,0 +1,101 @@
+FROM quay.io/fedora/fedora-toolbox:45 AS distrobox-main
+
+RUN dnf install -y \
+    "https://mirrors.rpmfusion.org/free/fedora/rpmfusion-free-release-$(rpm -E %fedora).noarch.rpm" \
+    "https://mirrors.rpmfusion.org/nonfree/fedora/rpmfusion-nonfree-release-$(rpm -E %fedora).noarch.rpm"
+
+# Setup distrobox-host-exec and host-spawn
+RUN git clone https://github.com/89luca89/distrobox.git --single-branch /tmp/distrobox && \
+    cp /tmp/distrobox/internal/inside-distrobox/assets/distrobox-host-exec /usr/bin/distrobox-host-exec && \
+    wget https://github.com/1player/host-spawn/releases/download/$(cat /tmp/distrobox/internal/inside-distrobox/assets/distrobox-host-exec | grep host_spawn_version= | cut -d "\"" -f 2)/host-spawn-$(uname -m) -O /usr/bin/host-spawn && \
+    chmod +x /usr/bin/host-spawn && \
+    rm -drf /tmp/distrobox
+
+# Distrobox required packages
+RUN dnf install -y \
+    zsh \
+    bash-completion \
+    bc \
+    bzip2 \
+    cracklib-dicts \
+    curl \
+    diffutils \
+    dnf-plugins-core \
+    findutils \
+    glibc-all-langpacks \
+    glibc-common \
+    glibc-locale-source \
+    gnupg2 \
+    gnupg2-smime \
+    hostname \
+    iproute \
+    iputils \
+    keyutils \
+    krb5-libs \
+    less \
+    lsof \
+    man-db \
+    man-pages \
+    mtr \
+    ncurses \
+    nss-mdns \
+    openssh-clients \
+    pam \
+    passwd \
+    pigz \
+    pinentry \
+    procps-ng \
+    rsync \
+    shadow-utils \
+    sudo \
+    tcpdump \
+    time \
+    traceroute \
+    tree \
+    tzdata \
+    unzip \
+    util-linux \
+    util-linux-script \
+    vte-profile \
+    wget \
+    wget2-wget \
+    which \
+    whois \
+    words \
+    xorg-x11-xauth \
+    xz \
+    zip \
+    mesa-dri-drivers \
+    mesa-vulkan-drivers \
+    vulkan
+
+RUN ln -sf /usr/bin/distrobox-host-exec /usr/local/bin/distrobox && \
+    ln -sf /usr/bin/distrobox-host-exec /usr/local/bin/toolbox && \
+    ln -sf /usr/bin/distrobox-host-exec /usr/local/bin/swaymsg && \
+    ln -sf /usr/bin/distrobox-host-exec /usr/local/bin/dms && \
+    ln -sf /usr/bin/distrobox-host-exec /usr/local/bin/htop && \
+    ln -sf /usr/bin/distrobox-host-exec /usr/local/bin/firefox
+
+FROM distrobox-main AS distrobox-workstation
+
+RUN dnf -y install \
+    git \
+    ripgrep \
+    direnv \
+    jq \
+    yq \
+    fzf \
+    wl-clipboard \
+    bind \
+    npm \
+    go \
+    tree-sitter-cli \
+    neovim \
+    docker docker-buildx \
+    podman
+
+RUN dnf copr enable -y jdxcode/mise && \
+    dnf install -y mise
+
+# Disable sudo secure path, I hopefully know what I'm doing :)
+RUN mkdir -p /etc/sudors/d && echo 'Defaults !secure_path' > /etc/sudoers.d/disable-secure-path
