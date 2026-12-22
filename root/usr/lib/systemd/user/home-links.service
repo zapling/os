@@ -6,7 +6,7 @@ ConditionPathExists=%h/Projects/Personal/os/dotfiles/symlinks.conf
 
 [Service]
 Type=oneshot
-ExecStart=/usr/bin/systemd-tmpfiles --user --create %h/Project/Personal/os/dotfiles/symlinks.conf
+ExecStart=/usr/bin/systemd-tmpfiles --user --create %h/Projects/Personal/os/dotfiles/symlinks.conf
 
 [Install]
 WantedBy=default.target
