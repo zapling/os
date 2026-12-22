@@ -24,33 +24,24 @@ push-container-os:
     podman push "{{image}}:{{version}}"
 
 container-workspace:
-    podman build -t "{{image}}/workstation:latest" \
-            -t "{{image}}/workstation:{{version}}" \
+    podman build -t "{{image}}/workspace:latest" \
+            -t "{{image}}/workspace:{{version}}" \
             --label "org.opencontainers.image.revision={{revision}}" \
             -f containers/Containerfile.workspaces \
             --target workspace \
             .
 
 push-container-workspace:
-    podman push "{{image}}/workstation:latest"
-    podman push "{{image}}/workstation:{{version}}"
+    podman push "{{image}}/workspace:latest"
+    podman push "{{image}}/workspace:{{version}}"
 
 container-workspace-ai:
-    podman build -t "{{image}}/workstation-ai:latest" \
-            -t "{{image}}/workstation-ai:{{version}}" \
+    podman build -t "{{image}}/workspace-ai:latest" \
+            -t "{{image}}/workspace-ai:{{version}}" \
             --label "org.opencontainers.image.revision={{revision}}" \
             -f containers/Containerfile.workspaces \
             --target workspace-ai \
             .
 push-container-workspace-ai:
-    podman push "{{image}}/workstation-ai:latest"
-    podman push "{{image}}/workstation-ai:{{version}}"
-#
-# # os-container:
-# #
-# # push: push-os
-# #
-# # push-os:
-# #     echo "$GH_TOKEN" | podman login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
-# #     podman push {{image}}:latest
-# #     podman push {{image}}:{{timestamp}}
+    podman push "{{image}}/workspace-ai:latest"
+    podman push "{{image}}/workspace-ai:{{version}}"
