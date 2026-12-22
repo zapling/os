@@ -50,6 +50,12 @@ dnf -y install \
 dnf -y remove \
     foot
 
+font_version=v3.5.1
+curl "https://github.com/ryanoasis/nerd-fonts/releases/download/$font_version/LiberationMono.zip" -L --output "/tmp/LiberationMono.zip" && \
+    mkdir -p "/usr/local/share/fonts/nerd-fonts" && \
+    unzip /tmp/LiberationMono.zip -d "/usr/local/share/fonts/nerd-fonts" && \
+    fc-cache -fv
+
 authselect disable-feature with-fingerprint
 
 mkdir -p /usr/share/flatpak/remotes.d
