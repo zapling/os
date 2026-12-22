@@ -2,10 +2,11 @@
 Description=Create symlinks into the os repository
 After=clone-os.service
 ConditionUser=andreas
+ConditionPathExists=%h/Projects/Personal/os/dotfiles/symlinks.conf
 
 [Service]
 Type=oneshot
-ExecStart=/usr/bin/systemd-tmpfiles --user --create /usr/share/andreas/home-links.conf
+ExecStart=/usr/bin/systemd-tmpfiles --user --create %h/Project/Personal/os/dotfiles/symlinks.conf
 
 [Install]
 WantedBy=default.target

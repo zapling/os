@@ -82,7 +82,6 @@ RUN systemctl enable flatpak-preinstall.service
 
 COPY --from=ctx --chmod=0644 /root/usr/lib/systemd/user/clone-os.service /usr/lib/systemd/user/clone-os.service
 COPY --from=ctx --chmod=0644 /root/usr/lib/systemd/user/home-links.service /usr/lib/systemd/user/home-links.service
-COPY --from=ctx --chmod=0644 /root/usr/share/andreas/home-links.conf /usr/share/andreas/home-links.conf
 RUN systemctl --global enable clone-os.service home-links.service
 
 # Inject container version into os-release
