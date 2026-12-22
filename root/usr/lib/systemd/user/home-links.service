@@ -1,0 +1,11 @@
+[Unit]
+Description=Create symlinks into the os repository
+After=clone-os.service
+ConditionUser=andreas
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/systemd-tmpfiles --user --create /usr/share/andreas/home-links.conf
+
+[Install]
+WantedBy=default.target

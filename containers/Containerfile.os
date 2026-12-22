@@ -80,13 +80,16 @@ COPY --from=ctx --chmod=0644 /root/usr/share/flatpak/preinstall.d/my-apps.preins
 COPY --from=ctx --chmod=0644 /root/usr/lib/systemd/system/flatpak-preinstall.service /usr/lib/systemd/system/flatpak-preinstall.service
 RUN systemctl enable flatpak-preinstall.service
 
+COPY --from=ctx --chmod=0644 /root/usr/lib/systemd/user/clone-os.service /usr/lib/systemd/user/clone-os.service
+COPY --from=ctx --chmod=0644 /root/usr/lib/systemd/user/home-links.service /usr/lib/systemd/user/home-links.service
+COPY --from=ctx --chmod=0644 /root/usr/share/andreas/home-links.conf /usr/share/andreas/home-links.conf
+RUN systemctl --global enable clone-os.service home-links.service
+
 # Inject container version into os-release
 ARG VERSION
 RUN test -n "$VERSION" && \
     sed -i '/^IMAGE_VERSION=/d' /usr/lib/os-release && \
     echo "IMAGE_VERSION=\"$VERSION\"" >> /usr/lib/os-release
-
-COPY . /usr/share/zapling/os
 
 # Clean system from runtime build files
 RUN dnf clean all && \
