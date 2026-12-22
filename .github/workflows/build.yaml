@@ -3,10 +3,6 @@ on:
   push:
     branches:
       - main
-    paths:
-      - Containerfile
-      - Justfile
-      - build.sh
   workflow_dispatch:
 
 permissions:
@@ -14,14 +10,64 @@ permissions:
   packages: write
 
 jobs:
-  build:
+  version:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: jdx/mise-action@v5
-      - name: Build
-        run: mise exec -- just build
-      - name: Push
+      - id: v
+        name: Get version
+        run: mise exec -- just get-version >> "$GITHUB_OUTPUT"
+    outputs:
+      version: ${{steps.v.outputs.version}}
+
+  os:
+    needs: version
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: jdx/mise-action@v5
+      - name: Login to registry
         env:
           GH_TOKEN: ${{secrets.GITHUB_TOKEN}}
-        run: mise exec -- just push
+        run: mise exec -- just login
+      - name: Build OS
+        run: mise exec -- just container-os
+      - name: Push OS
+        run: mise exec -- just push-container-os
+
+  workspace:
+    needs: version
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: jdx/mise-action@v5
+      - name: Login to registry
+        env:
+          GH_TOKEN: ${{secrets.GITHUB_TOKEN}}
+        run: mise exec -- just login
+      - name: Build workspace
+        run: mise exec -- just container-workspace
+      - name: Push workspace
+        run: mise exec -- just push-container-workspace
+
+  workspace-ai:
+    needs: version
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: jdx/mise-action@v5
+      - name: Login to registry
+        env:
+          GH_TOKEN: ${{secrets.GITHUB_TOKEN}}
+        run: mise exec -- just login
+      - name: Build workspace-ai
+        run: mise exec -- just container-workspace-ai
+      - name: Push workspace-ai
+        run: mise exec -- just push-container-workspace-ai

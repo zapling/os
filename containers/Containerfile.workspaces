@@ -1,13 +1,14 @@
 FROM quay.io/fedora/fedora:45 AS bare
 FROM quay.io/fedora/fedora-toolbox:45 AS main
 
-FROM main AS distrobox-main
+FROM main AS main-distrobox
 
 RUN dnf install -y \
     "https://mirrors.rpmfusion.org/free/fedora/rpmfusion-free-release-$(rpm -E %fedora).noarch.rpm" \
     "https://mirrors.rpmfusion.org/nonfree/fedora/rpmfusion-nonfree-release-$(rpm -E %fedora).noarch.rpm"
 
 # Setup distrobox-host-exec and host-spawn
+# TODO: Is is not pinned! Maybe it shold be??
 RUN git clone https://github.com/89luca89/distrobox.git --single-branch /tmp/distrobox && \
     cp /tmp/distrobox/internal/inside-distrobox/assets/distrobox-host-exec /usr/bin/distrobox-host-exec && \
     wget https://github.com/1player/host-spawn/releases/download/$(cat /tmp/distrobox/internal/inside-distrobox/assets/distrobox-host-exec | grep host_spawn_version= | cut -d "\"" -f 2)/host-spawn-$(uname -m) -O /usr/bin/host-spawn && \
@@ -79,7 +80,7 @@ RUN ln -sf /usr/bin/distrobox-host-exec /usr/local/bin/distrobox && \
     ln -sf /usr/bin/distrobox-host-exec /usr/local/bin/htop && \
     ln -sf /usr/bin/distrobox-host-exec /usr/local/bin/firefox
 
-FROM distrobox-main AS distrobox-workstation
+FROM main-distrobox AS workspace
 
 RUN dnf -y install \
     git \
@@ -102,9 +103,9 @@ RUN dnf copr enable -y jdxcode/mise && \
     dnf copr disable -y jdxcode/mise
 
 # Disable sudo secure path, I hopefully know what I'm doing :)
-RUN mkdir -p /etc/sudors/d && echo 'Defaults !secure_path' > /etc/sudoers.d/disable-secure-path
+RUN mkdir -p /etc/sudoers.d && echo 'Defaults !secure_path' > /etc/sudoers.d/disable-secure-path
 
-FROM bare AS ai-workspace
+FROM bare AS workspace-ai
 
 RUN dnf install -y \
     zsh \
