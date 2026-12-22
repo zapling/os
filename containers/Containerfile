@@ -1,4 +1,7 @@
-FROM quay.io/fedora/fedora-toolbox:45 AS distrobox-main
+FROM quay.io/fedora/fedora:45 AS bare
+FROM quay.io/fedora/fedora-toolbox:45 AS main
+
+FROM main AS distrobox-main
 
 RUN dnf install -y \
     "https://mirrors.rpmfusion.org/free/fedora/rpmfusion-free-release-$(rpm -E %fedora).noarch.rpm" \
@@ -95,7 +98,92 @@ RUN dnf -y install \
     podman
 
 RUN dnf copr enable -y jdxcode/mise && \
-    dnf install -y mise
+    dnf install -y mise && \
+    dnf copr disable -y jdxcode/mise
 
 # Disable sudo secure path, I hopefully know what I'm doing :)
 RUN mkdir -p /etc/sudors/d && echo 'Defaults !secure_path' > /etc/sudoers.d/disable-secure-path
+
+FROM bare AS ai-workspace
+
+RUN dnf install -y \
+    zsh \
+    neovim
+
+ARG CLAUDE_SIGNER_FPR=31DDDE24DDFAB679F42D7BD2BAA929FF1A7ECACE
+RUN dnf -y install gnupg2 gawk \
+ && curl -fsSL https://downloads.claude.ai/keys/claude-code.asc \
+      -o /etc/pki/rpm-gpg/claude-code.asc \
+ && actual="$(gpg --show-keys --with-colons /etc/pki/rpm-gpg/claude-code.asc \
+      | awk -F: '$1=="pub"{p=1} $1=="fpr"&&p{print $10; p=0}')" \
+ && if [ "$actual" != "$CLAUDE_SIGNER_FPR" ]; then \
+      echo "Unexpected signing key: $actual" >&2; exit 1; \
+    fi \
+ && printf '%s\n' \
+      '[claude-code]' \
+      'name=Claude Code' \
+      'baseurl=https://downloads.claude.ai/claude-code/rpm/stable' \
+      'enabled=1' \
+      'gpgcheck=1' \
+      'gpgkey=file:///etc/pki/rpm-gpg/claude-code.asc' \
+      > /etc/yum.repos.d/claude-code.repo \
+ && dnf -y install claude-code \
+ && dnf clean all \
+ && claude --version
+
+RUN useradd -m -s /usr/bin/zsh ai
+USER ai
+WORKDIR /home/ai
+
+COPY --chown=ai:ai <<'EOF' /home/ai/.config/nvim/init.lua
+local osc52 = require("vim.ui.clipboard.osc52")
+local function paste()
+  return { vim.fn.getreg("0", 1, true), vim.fn.getregtype("0") }
+end
+
+vim.g.clipboard = {
+  name = "OSC 52",
+  copy = { ["+"] = osc52.copy("+"), ["*"] = osc52.copy("*") },
+  paste = { ["+"] = paste, ["*"] = paste },
+}
+vim.opt.clipboard = "unnamedplus"
+
+vim.opt.relativenumber = true
+vim.opt.number = true
+vim.opt.wrap = false
+
+vim.opt.cursorline = true
+vim.opt.cursorlineopt = { "number" }
+
+vim.opt.ignorecase = true
+vim.opt.smartcase = true
+vim.opt.expandtab = true
+vim.opt.shiftwidth = 2
+vim.opt.tabstop = 2
+vim.opt.undofile = true
+EOF
+
+COPY --chown=ai:ai <<'EOF' /home/ai/.zshrc
+autoload -Uz compinit && compinit
+zstyle ':completion:*' menu select
+zstyle ':completion:*' matcher-list 'm:{a-z}={A-Z}'
+
+bindkey -e
+
+PROMPT='%F{cyan}%n%f:%F{blue}%~%f%(1j. %F{yellow}[%j]%f.) %# '
+
+alias ls='ls --color=auto'
+alias l='ls -la'
+alias '..'='cd ..'
+alias vim='nvim'
+
+export EDITOR=nvim
+export CLAUDE_CONFIG_DIR="$HOME/.config/claude"
+
+if [[ -n $CLAUDE_AUTOSTART ]]; then
+  unset CLAUDE_AUTOSTART
+  claude
+fi
+EOF
+
+CMD ["env", "CLAUDE_AUTOSTART=1", "zsh"]
